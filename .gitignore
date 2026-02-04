@@ -1,0 +1,17 @@
+# Fichiers secrets - NE JAMAIS COMMIT
+.env
+
+# Environnement virtuel Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
