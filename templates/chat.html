@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musixmatch — Chatbot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --blue:     #4285F4;
+            --blue-bg:  #e8f0fe;
+            --red:      #EA4335;
+            --yellow:   #FBBC05;
+            --green:    #34A853;
+            --bg:       #f8f9fa;
+            --white:    #ffffff;
+            --text:     #202124;
+            --text-2:   #5f6368;
+            --text-3:   #80868b;
+            --border:   #dadce0;
+            --radius:   20px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Header ───────────────────────────────────────────────── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .header-right { display: flex; gap: 10px; align-items: center; }
+
+        .header-btn {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--text-2);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .header-btn:hover { background: var(--bg); color: var(--text); }
+
+        /* ── Chat Area ────────────────────────────────────────────── */
+        #chatArea {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            scroll-behavior: smooth;
+        }
+
+        #chatArea::-webkit-scrollbar { width: 5px; }
+        #chatArea::-webkit-scrollbar-track { background: transparent; }
+        #chatArea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* ── Welcome ──────────────────────────────────────────────── */
+        #welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .welcome-icon {
+            width: 72px; height: 72px;
+            border-radius: 20px;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(66,133,244,0.25);
+        }
+
+        #welcome h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        #welcome p {
+            color: var(--text-2);
+            font-size: 1.05rem;
+            max-width: 450px;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 550px;
+        }
+
+        .suggestion {
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--text-2);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .suggestion:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); transform: translateY(-2px); }
+
+        /* ── Messages ─────────────────────────────────────────────── */
+        #messages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 780px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+        .message.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+        .message.bot .avatar { background: var(--blue); color: white; }
+        .message.user .avatar { background: var(--blue-bg); color: var(--blue); }
+
+        .bubble {
+            max-width: 72%;
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            line-height: 1.6;
+            font-size: 0.93rem;
+        }
+        .message.user .bubble {
+            background: var(--blue);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        .message.bot .bubble {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        /* ── Song Cards ───────────────────────────────────────────── */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .song-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            transition: all 0.25s;
+            animation: cardIn 0.35s ease backwards;
+        }
+        .song-card:nth-child(1) { animation-delay: 0.05s; }
+        .song-card:nth-child(2) { animation-delay: 0.1s;  }
+        .song-card:nth-child(3) { animation-delay: 0.15s; }
+        .song-card:nth-child(4) { animation-delay: 0.2s;  }
+        .song-card:nth-child(5) { animation-delay: 0.25s; }
+
+        .song-card:hover { border-color: var(--blue); box-shadow: 0 2px 12px rgba(66,133,244,0.1); }
+
+        .song-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .song-title {
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .song-title .note { color: var(--blue); }
+
+        .song-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-high   { background: #e6f4ea; color: var(--green); }
+        .badge-medium { background: #fef7e0; color: #e37400; }
+        .badge-low    { background: #fce8e6; color: var(--red); }
+
+        .song-artist {
+            color: var(--text-2);
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .similarity-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: #e8eaed;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .similarity-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            transition: width 0.6s ease;
+        }
+
+        .song-excerpt {
+            font-size: 0.82rem;
+            color: var(--text-2);
+            line-height: 1.5;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-style: italic;
+        }
+
+        .song-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--blue);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .song-link:hover { text-decoration: underline; }
+
+        /* ── Typing Indicator ─────────────────────────────────────── */
+        .typing { display: flex; gap: 5px; padding: 6px 0; }
+        .typing span {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--text-3);
+            animation: bounce 1.2s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.15s; }
+        .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+        /* ── Input ────────────────────────────────────────────────── */
+        footer {
+            padding: 14px 24px 20px;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 6px 6px 6px 20px;
+            transition: all 0.25s;
+        }
+        .input-wrapper:focus-within {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(66,133,244,0.15);
+        }
+
+        #input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.93rem;
+            resize: none;
+            max-height: 100px;
+            line-height: 1.5;
+            padding: 8px 0;
+        }
+        #input::placeholder { color: var(--text-3); }
+
+        #sendBtn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--blue);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        #sendBtn:hover { background: #3367d6; transform: scale(1.05); }
+        #sendBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .footer-info {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--text-3);
+        }
+
+        @keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes cardIn   { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce   { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+        @media (max-width: 640px) {
+            header { padding: 10px 16px; }
+            #chatArea { padding: 16px; }
+            footer { padding: 10px 16px 14px; }
+            .bubble { max-width: 88%; }
+            #welcome h1 { font-size: 1.4rem; }
+            .suggestions { gap: 8px; }
+            .suggestion { font-size: 0.82rem; padding: 8px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="logo">
+            <div class="logo-icon">♪</div>
+            <span class="logo-text">Musixmatch</span>
+        </a>
+        <div class="header-right">
+            <a href="/" class="header-btn">← Accueil</a>
+            <button class="header-btn" onclick="clearChat()">+ Nouvelle recherche</button>
+        </div>
+    </header>
+
+    <!-- Chat -->
+    <div id="chatArea">
+        <div id="welcome">
+            <div class="welcome-icon">♪</div>
+            <h1>Bonjour ! 👋</h1>
+            <p>Je suis Musixmatch, votre assistant musical. Tapez des paroles dont vous vous souvenez et je retrouverai la chanson !</p>
+            <div class="suggestions">
+                <button class="suggestion" onclick="sendSuggestion(this)">Mes chers parents je pars je vous aime</button>
+                <button class="suggestion" onclick="sendSuggestion(this)">Couleur café que j'aime ta couleur</button>
+                <button class="suggestion" onclick="sendSuggestion(this)">Encore un soir encore une heure</button>
+                <button class="suggestion" onclick="sendSuggestion(this)">Tu vas me manquer les souvenirs</button>
+            </div>
+        </div>
+        <div id="messages"></div>
+    </div>
+
+    <!-- Input -->
+    <footer>
+        <div class="input-wrapper">
+            <textarea id="input" rows="1" placeholder="Tapez des paroles d'une chanson..."
+                      oninput="autoResize(this)"></textarea>
+            <button id="sendBtn" onclick="handleSend()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+        <div class="footer-info">{{ song_count }} chansons indexées · Recherche par similarité vectorielle</div>
+    </footer>
+
+    <script>
+        const chatArea  = document.getElementById('chatArea');
+        const messages  = document.getElementById('messages');
+        const input     = document.getElementById('input');
+        const sendBtn   = document.getElementById('sendBtn');
+        const welcome   = document.getElementById('welcome');
+        let isSearching = false;
+        let searchCount = 0;
+
+        /* ── Réponses conversationnelles variées ─────────────────── */
+        const INTROS = [
+            (n) => `J'ai trouvé <strong>${n}</strong> chanson${n>1?'s':''} qui correspondent ! Voici mes suggestions :`,
+            (n) => `Bonne nouvelle ! Voici <strong>${n}</strong> résultat${n>1?'s':''} qui pourraient correspondre à ce que vous cherchez :`,
+            (n) => `Voici ce que j'ai trouvé ! <strong>${n}</strong> chanson${n>1?'s':''} correspondent à vos paroles :`,
+            (n) => `J'ai cherché dans ma base de {{ song_count }} chansons et voici les <strong>${n}</strong> meilleur${n>1?'s':''} résultat${n>1?'s':''} :`,
+            (n) => `Super, j'ai des résultats ! Voici <strong>${n}</strong> chanson${n>1?'s':''} qui ressemblent à ce que vous décrivez :`
+        ];
+
+        const GOOD_MATCH = [
+            "Le premier résultat semble très proche de ce que vous cherchez ! 🎯",
+            "Je suis assez confiant sur le premier résultat ! 🎵",
+            "La première chanson correspond bien à vos paroles !"
+        ];
+
+        const NO_RESULTS = [
+            "Hmm, je n'ai pas trouvé de chanson correspondante. Essayez avec d'autres paroles ou des mots différents !",
+            "Désolé, aucune chanson ne semble correspondre. Peut-être avec plus de paroles ?",
+            "Je n'ai rien trouvé cette fois. Essayez avec un autre extrait des paroles !"
+        ];
+
+        const FOLLOW_UP = [
+            "N'hésitez pas à me donner d'autres paroles si ce n'est pas la bonne chanson !",
+            "Si ce n'est pas ça, donnez-moi un autre passage des paroles et je chercherai à nouveau.",
+            "Vous pouvez aussi essayer avec d'autres mots de la chanson pour affiner la recherche."
+        ];
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        /* ── Auto-resize textarea ────────────────────────────────── */
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+        }
+
+        /* ── Ajouter un message ──────────────────────────────────── */
+        function addMessage(type, html) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            const avatarContent = type === 'bot' ? '♪' : '👤';
+            div.innerHTML = `
+                <div class="avatar">${avatarContent}</div>
+                <div class="bubble">${html}</div>
+            `;
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addUserMessage(text) {
+            addMessage('user', escapeHtml(text));
+        }
+
+        /* ── Construire la réponse du bot ────────────────────────── */
+        function addBotResponse(results) {
+            const div = document.createElement('div');
+            div.className = 'message bot';
+
+            let html = '';
+
+            if (results.length === 0) {
+                html = `<p>${pick(NO_RESULTS)}</p>`;
+            } else {
+                // Message d'intro conversationnel
+                html = `<p>${pick(INTROS)(results.length)}</p>`;
+
+                // Si le score est élevé, ajouter un commentaire
+                if (results[0].similarity >= 80) {
+                    html += `<p style="margin-top:8px; font-size:0.88rem; color:var(--text-2)">${pick(GOOD_MATCH)}</p>`;
+                }
+
+                // Cartes de résultats
+                html += '<div class="results-container">';
+                results.forEach(song => {
+                    const badgeClass = song.similarity >= 75 ? 'badge-high'
+                                     : song.similarity >= 60 ? 'badge-medium'
+                                     : 'badge-low';
+
+                    let excerpt = song.excerpt;
+                    const idx = excerpt.indexOf('Paroles:');
+                    if (idx !== -1) excerpt = excerpt.substring(idx + 9);
+                    if (excerpt.length > 150) excerpt = excerpt.substring(0, 150) + '…';
+
+                    html += `
+                        <div class="song-card">
+                            <div class="song-header">
+                                <div class="song-title"><span class="note">♪</span> ${escapeHtml(song.title)}</div>
+                                <span class="song-badge ${badgeClass}">${song.similarity}%</span>
+                            </div>
+                            <div class="song-artist">${escapeHtml(song.artist)}</div>
+                            <div class="similarity-bar"><div class="similarity-fill" style="width:${song.similarity}%"></div></div>
+                            <div class="song-excerpt">"${escapeHtml(excerpt)}"</div>
+                            ${song.link ? `<a class="song-link" href="${song.link}" target="_blank">🔗 Voir les paroles complètes →</a>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                // Message de suivi
+                html += `<p style="margin-top:14px; font-size:0.88rem; color:var(--text-2)">${pick(FOLLOW_UP)}</p>`;
+            }
+
+            div.innerHTML = `
+                <div class="avatar">♪</div>
+                <div class="bubble">${html}</div>
+            `;
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+
+        /* ── Typing indicator ────────────────────────────────────── */
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'message bot';
+            div.id = 'typing';
+            div.innerHTML = `
+                <div class="avatar">♪</div>
+                <div class="bubble">
+                    <div class="typing"><span></span><span></span><span></span></div>
+                </div>
+            `;
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function removeTyping() {
+            const el = document.getElementById('typing');
+            if (el) el.remove();
+        }
+
+        /* ── Recherche API ───────────────────────────────────────── */
+        async function search(query) {
+            if (isSearching || !query.trim()) return;
+            isSearching = true;
+            sendBtn.disabled = true;
+            searchCount++;
+
+            welcome.style.display = 'none';
+            messages.style.display = 'flex';
+
+            addUserMessage(query);
+            showTyping();
+
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, k: 5 })
+                });
+                const results = await res.json();
+                removeTyping();
+
+                if (results.error) {
+                    addMessage('bot', 'Oups, une erreur est survenue. Réessayez !');
+                } else {
+                    addBotResponse(results);
+                }
+            } catch (err) {
+                removeTyping();
+                addMessage('bot', 'Désolé, je n\'arrive pas à joindre le serveur. Vérifiez votre connexion.');
+            }
+
+            isSearching = false;
+            sendBtn.disabled = false;
+            input.focus();
+        }
+
+        /* ── Envoi ───────────────────────────────────────────────── */
+        function handleSend() {
+            const q = input.value.trim();
+            if (q) {
+                search(q);
+                input.value = '';
+                input.style.height = 'auto';
+            }
+        }
+
+        function sendSuggestion(btn) { search(btn.textContent); }
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+
+        /* ── Nouvelle recherche ──────────────────────────────────── */
+        function clearChat() {
+            messages.innerHTML = '';
+            messages.style.display = 'none';
+            welcome.style.display = 'flex';
+            searchCount = 0;
+            input.value = '';
+            input.focus();
+        }
+
+        /* ── Utils ───────────────────────────────────────────────── */
+        function scrollToBottom() {
+            setTimeout(() => chatArea.scrollTop = chatArea.scrollHeight, 50);
+        }
+
+        function escapeHtml(t) {
+            const d = document.createElement('div');
+            d.textContent = t;
+            return d.innerHTML;
+        }
+
+        messages.style.display = 'none';
+    </script>
+</body>
+</html>

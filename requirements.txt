@@ -1,0 +1,15 @@
+# LangChain
+langchain>=0.1.0
+langchain-openai>=0.1.0
+langchain-community>=0.0.20
+
+# Base vectorielle
+faiss-cpu>=1.7.4
+
+# Serveur web
+flask>=3.0.0
+
+# Utilitaires
+python-dotenv>=1.0.0
+tiktoken>=0.5.2
+openai>=1.12.0
