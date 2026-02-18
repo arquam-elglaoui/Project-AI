@@ -18,3 +18,6 @@ Thumbs.db
 
 # Base vectorielle générée
 vector_store/
+
+# Enrichissements GPT (fichier volumineux, régénérable avec 1b_enrich.py)
+enrichments.json

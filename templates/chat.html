@@ -132,9 +132,47 @@
         #welcome p {
             color: var(--text-2);
             font-size: 1.05rem;
-            max-width: 450px;
+            max-width: 500px;
             line-height: 1.6;
-            margin-bottom: 36px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-modes {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .welcome-mode {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-2);
+            font-size: 0.88rem;
+        }
+
+        .welcome-mode span {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .welcome-mode:nth-child(1) span { background: #e8f0fe; }
+        .welcome-mode:nth-child(2) span { background: #fce8e6; }
+        .welcome-mode:nth-child(3) span { background: #e6f4ea; }
+
+        .suggestions-label {
+            font-size: 0.8rem;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: 600;
         }
 
         .suggestions {
@@ -142,7 +180,7 @@
             flex-wrap: wrap;
             gap: 10px;
             justify-content: center;
-            max-width: 550px;
+            max-width: 600px;
         }
 
         .suggestion {
@@ -151,12 +189,14 @@
             border: 1px solid var(--border);
             background: var(--white);
             color: var(--text-2);
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             cursor: pointer;
             transition: all 0.2s;
             font-family: inherit;
         }
         .suggestion:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); transform: translateY(-2px); }
+        .suggestion.theme { border-left: 3px solid var(--red); }
+        .suggestion.playlist { border-left: 3px solid var(--green); }
 
         /* ── Messages ─────────────────────────────────────────────── */
         #messages {
@@ -228,6 +268,9 @@
         .song-card:nth-child(3) { animation-delay: 0.15s; }
         .song-card:nth-child(4) { animation-delay: 0.2s;  }
         .song-card:nth-child(5) { animation-delay: 0.25s; }
+        .song-card:nth-child(6) { animation-delay: 0.3s;  }
+        .song-card:nth-child(7) { animation-delay: 0.35s; }
+        .song-card:nth-child(8) { animation-delay: 0.4s;  }
 
         .song-card:hover { border-color: var(--blue); box-shadow: 0 2px 12px rgba(66,133,244,0.1); }
 
@@ -260,8 +303,32 @@
         .song-artist {
             color: var(--text-2);
             font-size: 0.88rem;
+            margin-bottom: 6px;
+        }
+
+        .song-description {
+            font-size: 0.84rem;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .song-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 8px;
         }
+
+        .tag {
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+        .tag-theme   { background: #e8f0fe; color: var(--blue); }
+        .tag-emotion { background: #fce8e6; color: var(--red); }
+        .tag-mood    { background: #e6f4ea; color: var(--green); }
 
         .similarity-bar {
             height: 4px;
@@ -299,6 +366,17 @@
             font-weight: 500;
         }
         .song-link:hover { text-decoration: underline; }
+
+        /* ── Playlist header ─────────────────────────────────────── */
+        .playlist-header {
+            background: linear-gradient(135deg, var(--blue), var(--green));
+            color: white;
+            padding: 16px 20px;
+            border-radius: 14px;
+            margin-bottom: 4px;
+        }
+        .playlist-header h3 { font-size: 1rem; margin-bottom: 4px; }
+        .playlist-header p { font-size: 0.85rem; opacity: 0.9; }
 
         /* ── Typing Indicator ─────────────────────────────────────── */
         .typing { display: flex; gap: 5px; padding: 6px 0; }
@@ -387,43 +465,57 @@
             #welcome h1 { font-size: 1.4rem; }
             .suggestions { gap: 8px; }
             .suggestion { font-size: 0.82rem; padding: 8px 14px; }
+            .welcome-modes { gap: 12px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
     <header>
         <a href="/" class="logo">
-            <div class="logo-icon">♪</div>
+            <div class="logo-icon">&#9834;</div>
             <span class="logo-text">Musixmatch</span>
         </a>
         <div class="header-right">
-            <a href="/" class="header-btn">← Accueil</a>
+            <a href="/" class="header-btn">&larr; Accueil</a>
             <button class="header-btn" onclick="clearChat()">+ Nouvelle recherche</button>
         </div>
     </header>
 
-    <!-- Chat -->
     <div id="chatArea">
         <div id="welcome">
-            <div class="welcome-icon">♪</div>
-            <h1>Bonjour ! 👋</h1>
-            <p>Je suis Musixmatch, votre assistant musical. Tapez des paroles dont vous vous souvenez et je retrouverai la chanson !</p>
+            <div class="welcome-icon">&#9834;</div>
+            <h1>Bonjour !</h1>
+            <p>Je suis Musixmatch, votre assistant musical intelligent. Je peux vous aider de 3 fa&ccedil;ons :</p>
+
+            <div class="welcome-modes">
+                <div class="welcome-mode">
+                    <span>&#9834;</span> Retrouver une chanson par ses paroles
+                </div>
+                <div class="welcome-mode">
+                    <span>&#10084;</span> Chercher par th&egrave;me ou &eacute;motion
+                </div>
+                <div class="welcome-mode">
+                    <span>&#9835;</span> G&eacute;n&eacute;rer une playlist
+                </div>
+            </div>
+
+            <div class="suggestions-label">Essayez par exemple</div>
             <div class="suggestions">
                 <button class="suggestion" onclick="sendSuggestion(this)">Mes chers parents je pars je vous aime</button>
-                <button class="suggestion" onclick="sendSuggestion(this)">Couleur café que j'aime ta couleur</button>
-                <button class="suggestion" onclick="sendSuggestion(this)">Encore un soir encore une heure</button>
-                <button class="suggestion" onclick="sendSuggestion(this)">Tu vas me manquer les souvenirs</button>
+                <button class="suggestion" onclick="sendSuggestion(this)">Couleur caf&eacute; que j'aime ta couleur</button>
+                <button class="suggestion theme" onclick="sendSuggestion(this)">Chansons sur la libert&eacute;</button>
+                <button class="suggestion theme" onclick="sendSuggestion(this)">Quelque chose de m&eacute;lancolique</button>
+                <button class="suggestion playlist" onclick="sendSuggestion(this)">Playlist de chansons d'amour</button>
+                <button class="suggestion playlist" onclick="sendSuggestion(this)">Playlist festive pour danser</button>
             </div>
         </div>
         <div id="messages"></div>
     </div>
 
-    <!-- Input -->
     <footer>
         <div class="input-wrapper">
-            <textarea id="input" rows="1" placeholder="Tapez des paroles d'une chanson..."
+            <textarea id="input" rows="1" placeholder="Paroles, th&egrave;me, &eacute;motion ou playlist..."
                       oninput="autoResize(this)"></textarea>
             <button id="sendBtn" onclick="handleSend()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -433,7 +525,7 @@
                 </svg>
             </button>
         </div>
-        <div class="footer-info">{{ song_count }} chansons indexées · Recherche par similarité vectorielle</div>
+        <div class="footer-info">{{ song_count }} chansons index&eacute;es &middot; Recherche s&eacute;mantique par paroles, th&egrave;mes et &eacute;motions</div>
     </footer>
 
     <script>
@@ -443,33 +535,68 @@
         const sendBtn   = document.getElementById('sendBtn');
         const welcome   = document.getElementById('welcome');
         let isSearching = false;
-        let searchCount = 0;
 
-        /* ── Réponses conversationnelles variées ─────────────────── */
-        const INTROS = [
-            (n) => `J'ai trouvé <strong>${n}</strong> chanson${n>1?'s':''} qui correspondent ! Voici mes suggestions :`,
-            (n) => `Bonne nouvelle ! Voici <strong>${n}</strong> résultat${n>1?'s':''} qui pourraient correspondre à ce que vous cherchez :`,
-            (n) => `Voici ce que j'ai trouvé ! <strong>${n}</strong> chanson${n>1?'s':''} correspondent à vos paroles :`,
-            (n) => `J'ai cherché dans ma base de {{ song_count }} chansons et voici les <strong>${n}</strong> meilleur${n>1?'s':''} résultat${n>1?'s':''} :`,
-            (n) => `Super, j'ai des résultats ! Voici <strong>${n}</strong> chanson${n>1?'s':''} qui ressemblent à ce que vous décrivez :`
+        /* ── Détection du type de requête ──────────────────────────── */
+        const PLAYLIST_KEYWORDS = ['playlist', 'liste de', 'sélection de', 'mix de', 'compilation'];
+        const THEME_KEYWORDS    = ['chanson sur', 'chansons sur', 'chanson de', 'chansons de',
+                                   'quelque chose de', 'quelque chose sur', 'un truc',
+                                   'thème', 'theme', 'qui parle de', 'qui parlent de',
+                                   'à propos de', 'musique pour', 'chanson pour',
+                                   'cherche une chanson', 'je veux une chanson',
+                                   'mélancolique', 'triste', 'joyeux', 'joyeuse',
+                                   'romantique', 'festif', 'festive', 'calme',
+                                   'énergique', 'doux', 'douce'];
+
+        function detectMode(query) {
+            const q = query.toLowerCase();
+            if (PLAYLIST_KEYWORDS.some(kw => q.includes(kw))) return 'playlist';
+            if (THEME_KEYWORDS.some(kw => q.includes(kw))) return 'smart';
+            return 'lyrics';
+        }
+
+        /* ── Réponses conversationnelles ──────────────────────────── */
+        const INTROS_LYRICS = [
+            (n) => `J'ai trouv&eacute; <strong>${n}</strong> chanson${n>1?'s':''} qui correspondent ! Voici mes suggestions :`,
+            (n) => `Bonne nouvelle ! <strong>${n}</strong> r&eacute;sultat${n>1?'s':''} qui pourraient correspondre :`,
+            (n) => `Voici <strong>${n}</strong> chanson${n>1?'s':''} qui ressemblent &agrave; vos paroles :`,
+        ];
+
+        const INTROS_THEME = [
+            (n) => `J'ai trouv&eacute; <strong>${n}</strong> chanson${n>1?'s':''} qui correspondent &agrave; votre recherche :`,
+            (n) => `Voici <strong>${n}</strong> chanson${n>1?'s':''} en rapport avec ce th&egrave;me :`,
+            (n) => `Super ! <strong>${n}</strong> r&eacute;sultat${n>1?'s':''} correspondent &agrave; ce que vous d&eacute;crivez :`,
+        ];
+
+        const INTROS_PLAYLIST = [
+            (n) => `Voici votre playlist de <strong>${n}</strong> chanson${n>1?'s':''} :`,
+            (n) => `J'ai compos&eacute; une playlist de <strong>${n}</strong> titre${n>1?'s':''} pour vous :`,
         ];
 
         const GOOD_MATCH = [
-            "Le premier résultat semble très proche de ce que vous cherchez ! 🎯",
-            "Je suis assez confiant sur le premier résultat ! 🎵",
-            "La première chanson correspond bien à vos paroles !"
+            "Le premier r&eacute;sultat semble tr&egrave;s proche !",
+            "Je suis assez confiant sur le premier r&eacute;sultat !",
+            "La premi&egrave;re chanson correspond bien &agrave; votre recherche !"
         ];
 
         const NO_RESULTS = [
-            "Hmm, je n'ai pas trouvé de chanson correspondante. Essayez avec d'autres paroles ou des mots différents !",
-            "Désolé, aucune chanson ne semble correspondre. Peut-être avec plus de paroles ?",
-            "Je n'ai rien trouvé cette fois. Essayez avec un autre extrait des paroles !"
+            "Hmm, je n'ai pas trouv&eacute; de chanson correspondante. Essayez avec d'autres mots !",
+            "D&eacute;sol&eacute;, aucune chanson ne correspond. Essayez un autre th&egrave;me ou d'autres paroles ?",
+            "Je n'ai rien trouv&eacute; cette fois. Essayez avec d'autres termes !"
         ];
 
-        const FOLLOW_UP = [
-            "N'hésitez pas à me donner d'autres paroles si ce n'est pas la bonne chanson !",
-            "Si ce n'est pas ça, donnez-moi un autre passage des paroles et je chercherai à nouveau.",
-            "Vous pouvez aussi essayer avec d'autres mots de la chanson pour affiner la recherche."
+        const FOLLOW_UP_LYRICS = [
+            "N'h&eacute;sitez pas &agrave; me donner d'autres paroles si ce n'est pas la bonne chanson !",
+            "Vous pouvez aussi chercher par th&egrave;me (ex: <em>chansons sur la libert&eacute;</em>) ou g&eacute;n&eacute;rer une <em>playlist</em> !",
+        ];
+
+        const FOLLOW_UP_THEME = [
+            "Essayez aussi de g&eacute;n&eacute;rer une <em>playlist</em> sur ce th&egrave;me !",
+            "Vous pouvez affiner avec des &eacute;motions : <em>triste</em>, <em>joyeux</em>, <em>m&eacute;lancolique</em>...",
+        ];
+
+        const FOLLOW_UP_PLAYLIST = [
+            "Vous pouvez demander une autre playlist ou chercher par paroles !",
+            "Dites-moi si vous voulez ajuster le th&egrave;me ou l'ambiance !",
         ];
 
         function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -484,7 +611,7 @@
         function addMessage(type, html) {
             const div = document.createElement('div');
             div.className = `message ${type}`;
-            const avatarContent = type === 'bot' ? '♪' : '👤';
+            const avatarContent = type === 'bot' ? '&#9834;' : '&#128100;';
             div.innerHTML = `
                 <div class="avatar">${avatarContent}</div>
                 <div class="bubble">${html}</div>
@@ -497,57 +624,97 @@
             addMessage('user', escapeHtml(text));
         }
 
-        /* ── Construire la réponse du bot ────────────────────────── */
-        function addBotResponse(results) {
+        /* ── Construire les tags (thèmes + émotions) ─────────────── */
+        function buildTags(song) {
+            let html = '';
+            const themes = song.themes_fr || [];
+            const emotions = song.emotions_fr || [];
+            const ambiance = song.ambiance_fr || '';
+
+            if (themes.length || emotions.length || ambiance) {
+                html += '<div class="song-tags">';
+                themes.forEach(t => { html += `<span class="tag tag-theme">${escapeHtml(t)}</span>`; });
+                emotions.forEach(e => { html += `<span class="tag tag-emotion">${escapeHtml(e)}</span>`; });
+                if (ambiance) html += `<span class="tag tag-mood">${escapeHtml(ambiance)}</span>`;
+                html += '</div>';
+            }
+            return html;
+        }
+
+        /* ── Construire une carte chanson ─────────────────────────── */
+        function buildSongCard(song, showExcerpt) {
+            const badgeClass = song.similarity >= 75 ? 'badge-high'
+                             : song.similarity >= 60 ? 'badge-medium'
+                             : 'badge-low';
+
+            let excerptHtml = '';
+            if (showExcerpt) {
+                let excerpt = song.excerpt || '';
+                const idx = excerpt.indexOf('Paroles:');
+                if (idx !== -1) excerpt = excerpt.substring(idx + 9);
+                if (excerpt.length > 150) excerpt = excerpt.substring(0, 150) + '...';
+                if (excerpt) excerptHtml = `<div class="song-excerpt">"${escapeHtml(excerpt)}"</div>`;
+            }
+
+            const descHtml = song.description_fr
+                ? `<div class="song-description">${escapeHtml(song.description_fr)}</div>`
+                : '';
+
+            return `
+                <div class="song-card">
+                    <div class="song-header">
+                        <div class="song-title"><span class="note">&#9834;</span> ${escapeHtml(song.title)}</div>
+                        <span class="song-badge ${badgeClass}">${song.similarity}%</span>
+                    </div>
+                    <div class="song-artist">${escapeHtml(song.artist)}</div>
+                    ${descHtml}
+                    ${buildTags(song)}
+                    <div class="similarity-bar"><div class="similarity-fill" style="width:${song.similarity}%"></div></div>
+                    ${excerptHtml}
+                    ${song.link ? `<a class="song-link" href="${song.link}" target="_blank">&#128279; Voir les paroles &rarr;</a>` : ''}
+                </div>
+            `;
+        }
+
+        /* ── Construire la réponse du bot ──────────────────────────── */
+        function addBotResponse(results, mode) {
             const div = document.createElement('div');
             div.className = 'message bot';
-
             let html = '';
 
             if (results.length === 0) {
                 html = `<p>${pick(NO_RESULTS)}</p>`;
             } else {
-                // Message d'intro conversationnel
-                html = `<p>${pick(INTROS)(results.length)}</p>`;
+                const intros = mode === 'playlist' ? INTROS_PLAYLIST
+                             : mode === 'smart' ? INTROS_THEME
+                             : INTROS_LYRICS;
+                html = `<p>${pick(intros)(results.length)}</p>`;
 
-                // Si le score est élevé, ajouter un commentaire
-                if (results[0].similarity >= 80) {
+                if (mode !== 'playlist' && results[0].similarity >= 80) {
                     html += `<p style="margin-top:8px; font-size:0.88rem; color:var(--text-2)">${pick(GOOD_MATCH)}</p>`;
                 }
 
-                // Cartes de résultats
                 html += '<div class="results-container">';
-                results.forEach(song => {
-                    const badgeClass = song.similarity >= 75 ? 'badge-high'
-                                     : song.similarity >= 60 ? 'badge-medium'
-                                     : 'badge-low';
 
-                    let excerpt = song.excerpt;
-                    const idx = excerpt.indexOf('Paroles:');
-                    if (idx !== -1) excerpt = excerpt.substring(idx + 9);
-                    if (excerpt.length > 150) excerpt = excerpt.substring(0, 150) + '…';
+                if (mode === 'playlist') {
+                    html += `<div class="playlist-header">
+                        <h3>&#9835; Votre Playlist</h3>
+                        <p>${results.length} titre${results.length > 1 ? 's' : ''} s&eacute;lectionn&eacute;${results.length > 1 ? 's' : ''} par IA</p>
+                    </div>`;
+                }
 
-                    html += `
-                        <div class="song-card">
-                            <div class="song-header">
-                                <div class="song-title"><span class="note">♪</span> ${escapeHtml(song.title)}</div>
-                                <span class="song-badge ${badgeClass}">${song.similarity}%</span>
-                            </div>
-                            <div class="song-artist">${escapeHtml(song.artist)}</div>
-                            <div class="similarity-bar"><div class="similarity-fill" style="width:${song.similarity}%"></div></div>
-                            <div class="song-excerpt">"${escapeHtml(excerpt)}"</div>
-                            ${song.link ? `<a class="song-link" href="${song.link}" target="_blank">🔗 Voir les paroles complètes →</a>` : ''}
-                        </div>
-                    `;
-                });
+                const showExcerpt = (mode === 'lyrics');
+                results.forEach(song => { html += buildSongCard(song, showExcerpt); });
                 html += '</div>';
 
-                // Message de suivi
-                html += `<p style="margin-top:14px; font-size:0.88rem; color:var(--text-2)">${pick(FOLLOW_UP)}</p>`;
+                const followUps = mode === 'playlist' ? FOLLOW_UP_PLAYLIST
+                                : mode === 'smart' ? FOLLOW_UP_THEME
+                                : FOLLOW_UP_LYRICS;
+                html += `<p style="margin-top:14px; font-size:0.88rem; color:var(--text-2)">${pick(followUps)}</p>`;
             }
 
             div.innerHTML = `
-                <div class="avatar">♪</div>
+                <div class="avatar">&#9834;</div>
                 <div class="bubble">${html}</div>
             `;
             messages.appendChild(div);
@@ -560,7 +727,7 @@
             div.className = 'message bot';
             div.id = 'typing';
             div.innerHTML = `
-                <div class="avatar">♪</div>
+                <div class="avatar">&#9834;</div>
                 <div class="bubble">
                     <div class="typing"><span></span><span></span><span></span></div>
                 </div>
@@ -579,7 +746,6 @@
             if (isSearching || !query.trim()) return;
             isSearching = true;
             sendBtn.disabled = true;
-            searchCount++;
 
             welcome.style.display = 'none';
             messages.style.display = 'flex';
@@ -587,23 +753,38 @@
             addUserMessage(query);
             showTyping();
 
-            try {
-                const res = await fetch('/api/search', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query, k: 5 })
-                });
-                const results = await res.json();
-                removeTyping();
+            const mode = detectMode(query);
 
-                if (results.error) {
-                    addMessage('bot', 'Oups, une erreur est survenue. Réessayez !');
+            try {
+                let results;
+
+                if (mode === 'lyrics') {
+                    const res = await fetch('/api/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query, k: 5 })
+                    });
+                    results = await res.json();
+                    if (results.error) throw new Error(results.error);
                 } else {
-                    addBotResponse(results);
+                    const k = mode === 'playlist' ? 8 : 5;
+                    const res = await fetch('/api/smart', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query, k, mode })
+                    });
+                    const data = await res.json();
+                    if (data.error) throw new Error(data.error);
+                    results = data.results;
                 }
+
+                removeTyping();
+                addBotResponse(results, mode);
+
             } catch (err) {
                 removeTyping();
-                addMessage('bot', 'Désolé, je n\'arrive pas à joindre le serveur. Vérifiez votre connexion.');
+                addMessage('bot', 'Oups, une erreur est survenue. R&eacute;essayez !');
+                console.error(err);
             }
 
             isSearching = false;
@@ -635,7 +816,6 @@
             messages.innerHTML = '';
             messages.style.display = 'none';
             welcome.style.display = 'flex';
-            searchCount = 0;
             input.value = '';
             input.focus();
         }
